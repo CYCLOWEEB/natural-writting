@@ -1,6 +1,6 @@
 """Start CopyWrite AI and give it a public link that works.
 
-    Google Colab notebook:     %run serve.py --no-tunnel
+    Google Colab notebook:     %run serve.py --no-tunnel --gradio-share
     Any machine:               python serve.py [--backend eruku|emuru|font] [--port 7860]
     See what's going on:       python serve.py --status
     Stop it:                   python serve.py --stop
@@ -11,7 +11,7 @@ What it does, in order:
   3. waits until the app really answers on localhost - if it crashes, prints the error
   4. opens a free Cloudflare quick tunnel (https://....trycloudflare.com: no account, no
      sign-up) and waits until that link really works before printing it
-  5. on Colab with --no-tunnel, displays the website inside the notebook
+  5. with --no-tunnel --gradio-share, waits for Gradio's standalone URL
 
 Why not Gradio's own share link (gradio.live)? Its relay often answers "504 Gateway Time-out"
 even when the app is fine. Use --gradio-share to try it as well.
@@ -137,6 +137,21 @@ def start_tunnel(port: int, wait_s: int = 90):
     return None
 
 
+def wait_for_gradio_link(proc, wait_s: int = 90):
+    deadline = time.monotonic() + wait_s
+    while proc.poll() is None and time.monotonic() < deadline:
+        log = _tail(APP_LOG, 200)
+        if "Could not create share link." in log:
+            break
+        match = re.search(r"Running on public URL:\s+(https://[a-z0-9-]+\.gradio\.live)\b", log)
+        if match:
+            url = match.group(1)
+            if _http_ok(f"{url}/config"):
+                return url
+        time.sleep(2)
+    return None
+
+
 def status():
     _say("=== app log (outputs/app.log) ===")
     _say(_tail(APP_LOG))
@@ -154,8 +169,8 @@ def main(argv=None):
     ap.add_argument("--port", type=int, default=7860)
     ap.add_argument("--backend", choices=["eruku", "emuru", "font"], default=None,
                     help="default: eruku if a GPU is available, otherwise font")
-    ap.add_argument("--no-tunnel", action="store_true", help="local only (no public link)")
-    ap.add_argument("--gradio-share", action="store_true", help="also try Gradio's gradio.live link")
+    ap.add_argument("--no-tunnel", action="store_true", help="skip the Cloudflare tunnel")
+    ap.add_argument("--gradio-share", action="store_true", help="request a temporary gradio.live link")
     ap.add_argument("--status", action="store_true", help="show the logs of the running app and exit")
     ap.add_argument("--stop", action="store_true", help="stop the app and the tunnel")
     args = ap.parse_args(argv)
@@ -168,6 +183,7 @@ def main(argv=None):
         _say("Stopped.")
         return
 
+    gradio_link_only = args.no_tunnel and args.gradio_share
     embed_in_colab = args.no_tunnel and not args.gradio_share and _in_colab()
     _stop_previous()
     _say("Starting the app. The AI model loads when you first generate handwriting.")
@@ -175,10 +191,19 @@ def main(argv=None):
     if not up:
         _say("\nTHE APP DID NOT START. This is the error - copy everything below if you need help:\n")
         _say(_tail(APP_LOG, 80))
-        if embed_in_colab:
-            raise RuntimeError("The website failed to start. Run step 5 to inspect the app log.")
+        if gradio_link_only or embed_in_colab:
+            raise RuntimeError("The website failed to start. Run notebook step 5 to inspect the app log.")
         return
     _say(f"App is running locally on port {args.port}.")
+
+    if gradio_link_only:
+        _say("Waiting for the temporary Gradio share link...")
+        url = wait_for_gradio_link(proc)
+        if url is None:
+            _say(_tail(APP_LOG, 30))
+            raise RuntimeError("The Gradio share link did not respond. Run notebook step 5 to inspect the app log.")
+        _say(f"Open the website in a new tab: {url}")
+        return
 
     if embed_in_colab:
         from google.colab.output import serve_kernel_port_as_iframe

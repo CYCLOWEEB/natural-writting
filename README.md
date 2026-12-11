@@ -35,10 +35,10 @@ If weight downloads stall on Windows, run `$env:HF_HUB_DISABLE_XET = '1'` before
 
 1. Click **Open in Colab**, or upload [the notebook file](notebooks/run_on_colab.ipynb) in Colab. For a local source bundle, upload `CopyWrite-AI-Colab.zip` using Colab's Files panel before running step 2.
 2. Select **Runtime → Change runtime type → T4 GPU → Save**. Run steps 1–3. Step 1 shows the allocated GPU and step 2 clones or updates the source.
-3. On a plan that permits primary web UI use, run step 4. The Gradio website loads below the cell and stays available while the runtime is connected. Step 5 shows the app log if needed.
+3. On a runtime that permits primary web UI use and Gradio sharing, run step 4 and open its temporary `gradio.live` link in a new browser tab. Anyone with the link can use the website while it is running. Step 5 shows the app log if needed.
 4. On free Colab, set `RUN_WEB_UI = False`, edit `NOTES`, and run step 4. Download `outputs/colab/notes.pdf` in the Files panel. The first run downloads Eruku and TrOCR. [Colab usage limits](https://research.google.com/colaboratory/faq.html#restrictions)
 
-After publishing changes to your fork, rerun steps 2–4. Set `REPO_URL` in step 2 if your fork uses a different name.
+After pushing notebook changes, reopen **Open in Colab** from GitHub to load the updated notebook. Step 2 updates the code in an existing runtime. Set `REPO_URL` in step 2 if your fork uses a different name.
 
 ### Option B: Kaggle (when Colab says it can't connect to a GPU)
 Colab's free GPU has a daily limit. Kaggle gives 30 free GPU hours per week:
