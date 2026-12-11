@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+outputs/*
+!outputs/.gitkeep
+.gradio/
+flagged/
+*.pdf
+# keep personal handwriting photos out of the public repo
+samples/style/*
+!samples/style/.gitkeep
+!samples/style/README.md
+# raw voice recordings and video edits (personal)
+video-raw/
