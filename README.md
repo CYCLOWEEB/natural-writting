@@ -14,7 +14,7 @@ Full design: [`docs/DESIGN.md`](docs/DESIGN.md)
 
 ## How to run it
 
-### Local Windows with an NVIDIA GPU
+### Run the website on Windows with an NVIDIA GPU
 
 Run from the project folder with [uv](https://docs.astral.sh/uv/getting-started/installation/) and an up-to-date NVIDIA driver:
 
@@ -22,10 +22,10 @@ Run from the project folder with [uv](https://docs.astral.sh/uv/getting-started/
 uv venv --python 3.11
 uv pip install --index-url https://download.pytorch.org/whl/cu128 torch torchvision
 uv pip install -r requirements.txt -r requirements-model.txt
-.\.venv\Scripts\python.exe app.py --backend eruku
+.\.venv\Scripts\python.exe app.py --backend eruku --open-browser
 ```
 
-Open [localhost:7860](http://127.0.0.1:7860), choose a handwriting sample, paste text, and click **Write my notes**. Eruku and TrOCR download their weights on first use. Select **Eruku → Best** for whole-line generation and OCR-guided retries, or choose Emuru in **More options** for comparison.
+The app opens at [localhost:7860](http://127.0.0.1:7860). Choose a handwriting sample, paste text, and click **Write my notes**. Eruku and TrOCR download their weights on first use. Select **Eruku → Best** for whole-line generation and OCR-guided retries, or choose Emuru in **More options** for comparison.
 
 If weight downloads stall on Windows, run `$env:HF_HUB_DISABLE_XET = '1'` before starting the app to use the Hub's HTTPS downloader.
 
@@ -35,8 +35,8 @@ If weight downloads stall on Windows, run `$env:HF_HUB_DISABLE_XET = '1'` before
 
 1. Click **Open in Colab**, or upload [the notebook file](notebooks/run_on_colab.ipynb) in Colab. For a local source bundle, upload `CopyWrite-AI-Colab.zip` using Colab's Files panel before running step 2.
 2. Select **Runtime → Change runtime type → T4 GPU → Save**. Run steps 1–3. Step 1 shows the allocated GPU and step 2 clones or updates the source.
-3. On free Colab, leave `RUN_WEB_UI = False`, edit `NOTES`, and run step 4. Download `outputs/colab/notes.pdf` in the Files panel. The first run downloads Eruku and TrOCR. [Colab usage limits](https://research.google.com/colaboratory/faq.html#restrictions)
-4. On a plan that permits primary web UI use, set `RUN_WEB_UI = True` and run step 4. Open the Colab link it prints. Step 5 shows the app log if needed.
+3. On a plan that permits primary web UI use, run step 4. The Gradio website loads below the cell and stays available while the runtime is connected. Step 5 shows the app log if needed.
+4. On free Colab, set `RUN_WEB_UI = False`, edit `NOTES`, and run step 4. Download `outputs/colab/notes.pdf` in the Files panel. The first run downloads Eruku and TrOCR. [Colab usage limits](https://research.google.com/colaboratory/faq.html#restrictions)
 
 After publishing changes to your fork, rerun steps 2–4. Set `REPO_URL` in step 2 if your fork uses a different name.
 
@@ -44,7 +44,7 @@ After publishing changes to your fork, rerun steps 2–4. Set `REPO_URL` in step
 Colab's free GPU has a daily limit. Kaggle gives 30 free GPU hours per week:
 1. On kaggle.com: **Create → New Notebook → File → Import Notebook**, and import `notebooks/run_on_colab.ipynb` from this repo. Paste its GitHub URL, or download and upload the file.
 2. In the right panel, **Session options**: set **Accelerator: GPU T4 x2** and **Internet: on**. Kaggle asks for phone verification once.
-3. Run steps 1–4 and download the PDF from the notebook output folder.
+3. Run steps 1–3, then set `RUN_WEB_UI = False` and run step 4. Download the PDF from the notebook output folder.
 
 ### Option C: your laptop (no GPU; shows a plain font instead of the AI model)
 Good for trying the interface and working on the layout. The AI model is switched off automatically when there is no GPU.
@@ -52,7 +52,7 @@ Good for trying the interface and working on the layout. The AI model is switche
 python -m venv .venv
 .venv\Scripts\activate          # Windows   (Mac/Linux: source .venv/bin/activate)
 pip install -r requirements.txt
-python app.py                      # then open http://127.0.0.1:7860 in your browser
+python app.py --open-browser
 ```
 `python serve.py` does the same, but also gives you a public link to share.
 

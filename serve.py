@@ -1,6 +1,6 @@
 """Start CopyWrite AI and give it a public link that works.
 
-    Colab / Kaggle notebook:   %run serve.py            (or: !python serve.py)
+    Google Colab notebook:     %run serve.py --no-tunnel
     Any machine:               python serve.py [--backend eruku|emuru|font] [--port 7860]
     See what's going on:       python serve.py --status
     Stop it:                   python serve.py --stop
@@ -11,7 +11,7 @@ What it does, in order:
   3. waits until the app really answers on localhost - if it crashes, prints the error
   4. opens a free Cloudflare quick tunnel (https://....trycloudflare.com: no account, no
      sign-up) and waits until that link really works before printing it
-  5. on Colab, also prints a Colab-proxied link as a backup
+  5. on Colab with --no-tunnel, displays the website inside the notebook
 
 Why not Gradio's own share link (gradio.live)? Its relay often answers "504 Gateway Time-out"
 even when the app is fine. Use --gradio-share to try it as well.
@@ -168,14 +168,24 @@ def main(argv=None):
         _say("Stopped.")
         return
 
+    embed_in_colab = args.no_tunnel and not args.gradio_share and _in_colab()
     _stop_previous()
     _say("Starting the app. The AI model loads when you first generate handwriting.")
     proc, up = start_app(args.port, args.backend, args.gradio_share)
     if not up:
         _say("\nTHE APP DID NOT START. This is the error - copy everything below if you need help:\n")
         _say(_tail(APP_LOG, 80))
+        if embed_in_colab:
+            raise RuntimeError("The website failed to start. Run step 5 to inspect the app log.")
         return
     _say(f"App is running locally on port {args.port}.")
+
+    if embed_in_colab:
+        from google.colab.output import serve_kernel_port_as_iframe
+
+        _say("Use the website below while this Colab runtime is connected.")
+        serve_kernel_port_as_iframe(args.port, height=900)
+        return
 
     links = []
     if not args.no_tunnel:
